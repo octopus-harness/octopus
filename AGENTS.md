@@ -5,7 +5,6 @@ Octopus is a personal command and workspace harness for AI agents. It uses light
 | Path | Contents |
 | --- | --- |
 | `README.md` | Repo overview, ecosystem links, and quickstart |
-| `COMMANDS.md` | How to use `com` for `$$` commands |
 | `AGENTS.md` | Agent guide and `$$` command protocol |
 | `commands/` | Local command Markdown files (gitignored) |
 | `workspace/` | Active workspace folders (gitignored) |
@@ -22,6 +21,8 @@ A message that begins with `$$` is a command, not a normal request. Handle it li
 5. A bare `$$` is the same as `$$help`.
 
 Only the first token counts: `$$commands please` runs `$$commands` and ignores `please` unless the command takes arguments.
+
+The same rules apply to command definitions delivered by any other means (e.g., `/run` via the OpenCode or Antigravity runner plugins, which execute `com get` for you): follow the definition exactly as if you had run `com get` yourself.
 
 ## Adding a command
 

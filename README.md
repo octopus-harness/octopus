@@ -20,7 +20,7 @@ flowchart LR
 
 ## Tools
 
-Octopus relies on two lightweight companion CLI tools:
+Octopus relies on two lightweight companion CLI tools, plus optional runner plugins that bring them into your AI editor:
 
 ### [`com`](https://github.com/octopus-harness/octo-com) — Command Definitions (`$$`)
 
@@ -44,7 +44,7 @@ com config get-dir
 com config
 ```
 
-Every command file starts with a three-line header followed by execution steps (see [`COMMANDS.md`](COMMANDS.md) for the full specification):
+Every command file starts with a three-line header followed by execution steps:
 
 ```markdown
 Usage: $$<name> [args]
@@ -65,6 +65,23 @@ Built-in conventions:
 | `$$help` | List available commands and usage summary |
 | `$$help <command>` | Print the full Markdown definition for `<command>` |
 | `$$commands` | Display a formatted table of all commands in `./commands` |
+
+In OpenCode or Antigravity with a [runner plugin](#runner-plugins--run) installed, each `$$` command has a `/run` equivalent: `$$help` → `/run help`, `$$help <name>` → `/run help <name>`, etc. The `$$` forms keep working everywhere via [`AGENTS.md`](AGENTS.md).
+
+### Runner plugins — `/run`
+
+Two companion plugins bring `com` runbooks directly into your AI editor with a single slash command — no copy-paste, no `$$` parsing rules:
+
+- [`octo-run-opencode`](https://github.com/octopus-harness/octo-run-opencode): OpenCode plugin. Install with `opencode plugin add octo-run-opencode@latest` (npm) or `opencode plugin add 'github:octopus-harness/octo-run-opencode#main'` (GitHub — pick one channel per machine).
+- [`octo-run-antigravity`](https://github.com/octopus-harness/octo-run-antigravity): Antigravity plugin. Clone and symlink into `~/.gemini/config/plugins/octo-run`.
+
+```bash
+/run help            # same as $$help
+/run <name>          # runs com get <name> and injects the definition into the session
+/run help --details  # full Markdown definition for a command
+```
+
+The plugin runs `com get <name>` under the hood and submits the output as a prompt to the current session. If `com get` fails (unknown command, missing config), the exact error is displayed without involving the LLM. Both require [`com`](https://github.com/octopus-harness/octo-com) on your `PATH` and a configured commands directory (`com config set-dir`).
 
 ### [`work`](https://github.com/octopus-harness/octo-work) — Workspace Manager
 
@@ -140,15 +157,12 @@ Chains all four tools into an isolated workspace artifact:
 
 ### Cross-System, Multi-Agent Ready
 
-You can work inside the `octopus` repository itself—[`AGENTS.md`](AGENTS.md) is located here and workspace runs can live directly in `./workspace`. But because `com` and `work` are system-wide CLI tools, the workflow isn't confined to a single directory or agent harness. You can run tasks from any project across your entire machine, integrating with multiple agents simultaneously:
+You can work inside the `octopus` repository itself—[`AGENTS.md`](AGENTS.md) is located here and workspace runs can live directly in `./workspace`. But because `com` and `work` are system-wide CLI tools, the workflow isn't confined to a single directory or agent harness. Two integration paths cover every agent on your machine:
 
-- **Antigravity**
-- **Claude Code**
-- **OpenCode**
-- **Cursor**
-- Any CLI or IDE agent equipped with shell access
+- **Native `/run` plugins** for [OpenCode](https://github.com/octopus-harness/octo-run-opencode) and [Antigravity](https://github.com/octopus-harness/octo-run-antigravity): one slash command, the runbook is fetched and injected automatically.
+- **The `$$` protocol** via [`AGENTS.md`](AGENTS.md) for everything else — Claude Code, Cursor, any CLI or IDE agent equipped with shell access.
 
-Point `com` to your commands directory once (`com config set-dir`), and any agent anywhere on your system can run `com get <name>` to load on-demand context via the `$$` protocol.
+Point `com` to your commands directory once (`com config set-dir`), and any agent anywhere on your system can load on-demand context via `com get <name>`.
 
 ### A Heaven for Heavy Terminal Users
 
@@ -163,7 +177,7 @@ Everything in Octopus, `com`, and `work` is built keyboard-first:
 Clone the repo, install the companion CLI tools [`com`](https://github.com/octopus-harness/octo-com) and [`work`](https://github.com/octopus-harness/octo-work) into your `PATH`, create the three local directories, then add your first command and workspace:
 
 ```bash
-git clone https://github.com/leouofa/octopus.git
+git clone https://github.com/octopus-harness/octopus.git
 cd octopus
 
 # Ensure com and work are installed and on your PATH:
@@ -186,7 +200,6 @@ Write the command in `./commands/hello.md`, then run `$$hello` in your agent ses
 | --- | --- |
 | [`README.md`](README.md) | Repo overview, ecosystem links, and quickstart |
 | [`AGENTS.md`](AGENTS.md) | Agent guide and `$$` command protocol |
-| [`COMMANDS.md`](COMMANDS.md) | Detailed `$$` command specification and `com` usage |
 | `commands/` | Local command Markdown files (gitignored) |
 | `workspace/` | Active workspace folders (gitignored) |
 | `archive/` | Archived workspace folders (gitignored) |
